@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tidak ada sinyal — tapi hatiku ada buat kamu</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #f2f2f2;
+      color: #2c2c2c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: left;
+      max-width: 420px;
+      padding: 2rem;
+      animation: fadein 0.6s ease;
+    }
+
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---- DINO ---- */
+    .dino-wrap {
+      margin-bottom: 24px;
+    }
+
+    canvas#dino {
+      display: block;
+    }
+
+    /* ---- HEADINGS ---- */
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 20px;
+      line-height: 1.35;
+    }
+
+    h1 span {
+      color: #1a73e8;
+    }
+
+    .tips-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #555;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    ul li {
+      font-size: 15px;
+      color: #444;
+      padding: 5px 0 5px 22px;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    ul li::before {
+      content: "•";
+      position: absolute;
+      left: 6px;
+      color: #888;
+    }
+
+    ul li.highlight {
+      color: #1a73e8;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    ul li.highlight::before { color: #1a73e8; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #ccc;
+      margin: 28px 0 18px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: 'Roboto', sans-serif;
+      font-size: 13px;
+      padding: 9px 18px;
+      border-radius: 4px;
+      border: 1px solid #aaa;
+      background: transparent;
+      color: #444;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    button:hover { background: #e8e8e8; }
+
+    button.primary {
+      background: #1a73e8;
+      color: white;
+      border-color: #1a73e8;
+    }
+
+    button.primary:hover { background: #1558c0; }
+
+    .error-code {
+      font-size: 12px;
+      color: #999;
+      margin-top: 24px;
+      letter-spacing: 0.05em;
+    }
+
+    /* toast */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: #222;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      opacity: 0;
+      transition: all 0.35s ease;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* dino walk animation */
+    @keyframes walk {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-4px); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="dino-wrap">
+    <canvas id="dino" width="120" height="70"></canvas>
+  </div>
+
+  <h1>Kamu lagi <span>mleyot?</span><br>Aku juga, karena kamu.</h1>
+
+  <p class="tips-label">Tips:</p>
+  <ul>
+    <li>Tarik nafas, minum dulu</li>
+    <li>Scroll ke atas, liat fotonya lagi</li>
+    <li class="highlight" onclick="window.open('https://wa.me/6287824210952','_blank')">Atau teks aku sekarang. 💙</li>
+  </ul>
+
+  <hr class="divider">
+
+  <div class="btn-row">
+    <button class="primary" onclick="reload()">Refresh Perasaan</button>
+    <button onclick="showToast2()">Lebih lanjut</button>
+  </div>
+
+  <p class="error-code">ERR_HATI_TIDAK_STABIL • Kode: 143</p>
+</div>
+
+<div class="toast" id="toast">Aww, udah ditunggu dari tadi 💙</div>
+<div class="toast" id="toast2">Intinya: teks aku dulu. Sekarang. 😏</div>
+
+<script>
+  /* ---- Draw pixel dino on canvas ---- */
+  const cv = document.getElementById('dino');
+  const ctx = cv.getContext('2d');
+  const S = 4; // scale
+
+  function px(x, y, w, h) {
+    ctx.fillRect(x * S, y * S, (w || 1) * S, (h || 1) * S);
+  }
+
+  let legFrame = 0;
+
+  function drawDino(frame) {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#333';
+
+    // body
+    px(5, 3, 7, 5);
+    // neck + head
+    px(9, 1, 4, 4);
+    // eye
+    ctx.fillStyle = '#f2f2f2';
+    px(12, 1, 1, 1);
+    ctx.fillStyle = '#333';
+    // tail
+    px(2, 5, 3, 2);
+    px(1, 6, 2, 1);
+    // arm
+    px(9, 6, 2, 1);
+
+    // legs (alternating)
+    if (frame % 2 === 0) {
+      px(6, 8, 1, 3);
+      px(8, 8, 1, 2);
+      px(8, 10, 2, 1);
+    } else {
+      px(6, 8, 1, 2);
+      px(6, 10, 2, 1);
+      px(8, 8, 1, 3);
+    }
+
+    // ground line
+    ctx.fillStyle = '#aaa';
+    ctx.fillRect(0, 11 * S + 2, cv.width, 2);
+  }
+
+  let frame = 0;
+  setInterval(() => { frame++; drawDino(frame); }, 180);
+  drawDino(0);
+
+  /* ---- Toast helpers ---- */
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function showToast2() {
+    const t = document.getElementById('toast2');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function reload() {
+    const msgs = [
+      "Kamu lagi <span>mleyot?</span><br>Aku juga, karena kamu.",
+      "Masih <span>kepikiran?</span><br>Sama. Dari tadi.",
+      "Kok bisa <span>secantik itu</span><br>sih? Serius nanya.",
+      "Ini <span>error</span> beneran,<br>hatiku nge-crash tiap liat kamu.",
+    ];
+    const h1 = document.querySelector('h1');
+    const cur = msgs.findIndex(m => h1.innerHTML.trim() === m);
+    h1.innerHTML = msgs[(cur + 1) % msgs.length];
+  }
+</script>
+
+</body>
+</html>
